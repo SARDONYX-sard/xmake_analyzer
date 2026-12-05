@@ -424,6 +424,12 @@ impl Server {
             let Some(path) = conv::uri_to_path(&change.uri) else {
                 continue;
             };
+            // A package added to, or changed in, a local repository.
+            let in_repository =
+                self.repositories.iter().flatten().any(|repo| path.starts_with(repo));
+            if in_repository {
+                self.repositories = None;
+            }
             if self.open.contains_key(&path) {
                 continue;
             }
@@ -533,6 +539,7 @@ impl Server {
                 }
                 log::info!("found {} packages in the repositories", index.entries().len());
                 self.project.packages = index;
+                self.publish_all();
             }
             Event::Scanned(files) => {
                 log::info!("found {} xmake.lua files", files.len());

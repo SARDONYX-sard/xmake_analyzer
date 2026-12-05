@@ -8,7 +8,7 @@ use rustc_hash::{FxHashMap, FxHashSet};
 use xmake_api::Scope;
 use xmake_syntax::{
     SyntaxKind, TextRange, TextSize,
-    ast::{AstNode, CallExpr, Literal},
+    ast::{AstNode, CallExpr, FieldExpr, Literal, MethodCallExpr},
 };
 
 use crate::{
@@ -45,6 +45,30 @@ fn string_args<'a>(
                     StringArg { range, value: &file.text[range], call, index }
                 })
         })
+}
+
+/// The packages the scripts of `file` look up by name:
+/// `project.required_package("x")` and `target:pkg("x")`.
+fn script_packages(file: &AnalyzedFile) -> impl Iterator<Item = &str> {
+    let first_string = |args: Option<xmake_syntax::ast::ArgList<'_>>| {
+        let arg = args?.args().next()?;
+        let token = Literal::cast(arg)?.token().filter(|t| t.kind().is_string())?;
+        Some(content_range(token))
+    };
+    file.root()
+        .descendants()
+        .filter_map(move |node| {
+            if let Some(call) = CallExpr::cast(node) {
+                let callee = FieldExpr::cast(call.callee()?)?;
+                (callee.field()?.text() == "required_package").then_some(())?;
+                first_string(call.arg_list())
+            } else {
+                let call = MethodCallExpr::cast(node)?;
+                (call.method()?.text() == "pkg").then_some(())?;
+                first_string(call.arg_list())
+            }
+        })
+        .map(|range| &file.text[range])
 }
 
 fn warning<'a>(
@@ -190,6 +214,7 @@ fn packages<'a>(project: &'a Project, file: &'a AnalyzedFile, out: &mut Vec<Diag
         let aliases = other.outline.require_aliases.iter().flatten();
         provided.extend(other.outline.requires.iter().chain(aliases).map(|&r| &other.text[r]));
         used.extend(string_args(other, &["add_packages"]).map(|a| a.value));
+        used.extend(script_packages(other));
     }
     // Without any `add_packages`, the project may use the packages through
     // scripts (`target:pkg`, `find_package`): stay quiet.
@@ -489,6 +514,21 @@ add_requires('conan::boost/1.84', {alias = 'boost'})\ntarget('app')\n  add_packa
                 "missing-require: package `openssl` is not required: add `add_requires(\"openssl\")`",
             ]
         );
+    }
+
+    #[test]
+    fn packages_used_by_scripts() {
+        let text = "add_requires('res', 'tool', 'fmt')
+target('app')
+  add_packages('fmt')
+rule('r')
+  after_install(function (target)
+    import('core.project.project')
+    local res = project.required_package('res')
+    local tool = target:pkg('tool')
+  end)
+";
+        assert_eq!(lint(&[("xmake.lua", text)], "xmake.lua"), Vec::<String>::new());
     }
 
     #[test]
