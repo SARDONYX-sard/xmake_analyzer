@@ -204,6 +204,7 @@ impl Server {
             PrepareRenameRequest::METHOD => self.respond(req, handlers::prepare_rename),
             Rename::METHOD => self.respond(req, handlers::rename),
             FoldingRangeRequest::METHOD => self.respond(req, handlers::folding_ranges),
+            "xmake-analyzer/colorSpans" => self.respond(req, handlers::color_spans),
             "xmake-analyzer/reload" => {
                 self.start_jobs();
                 self.send(Response::new_ok(req.id, ()).into());

@@ -3,7 +3,8 @@
 //! What is offered depends on where the cursor is:
 //!
 //! - in a string argument: the values the API accepts (`set_kind("|")`,
-//!   `add_deps("|")`, `import("|")`, file paths for path APIs);
+//!   `add_deps("|")`, `import("|")`, file paths for path APIs), the colors
+//!   of `cprint("${|")`;
 //! - after `x.` or `x:`: the functions of a module, an imported module or the
 //!   methods of an instance (`target:|` in `on_build(function (target) ...)`);
 //! - elsewhere: the APIs of the current scope in description code, the
@@ -170,6 +171,9 @@ pub fn completions<'a>(
             return annotations::completions(file, token, offset).unwrap_or_default();
         }
         if token.kind().is_string() && inside_string(token, offset) {
+            if let Some(items) = crate::colors::completions(file, token, offset) {
+                return items;
+            }
             if let Some(items) = variable_completions(project, file, token, offset) {
                 return items;
             }

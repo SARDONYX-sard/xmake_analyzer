@@ -35,7 +35,11 @@ definition opens the `package(...)` of the repository; `unknown-package` and
 Values completed in strings: `set_kind`, `set_languages`, `set_warnings`, `set_optimize`, ... ·
 `add_rules` (builtin rules and the rules of the project) · `set_policy` · `set_toolchains` ·
 `is_plat`, `is_arch`, `is_mode` · `add_deps` (targets) · `add_options`, `has_config` (options) ·
-`add_packages` (`add_requires`) · `import` (modules) · file paths for `add_files`, `includes`, ...
+`add_packages` (`add_requires`) · `import` (modules) · file paths for `add_files`, `includes`, ... ·
+the colors of `cprint("${bright green}done${reset}")` (`red`, `onred`, `bright`, `color.error`, ...)
+
+In VS Code, the text after a color tag, up to the next tag or the end of the string, is shown in
+its color (`xmake-analyzer.colorDecorations`).
 
 ### xmake and Lua versions
 
@@ -212,6 +216,7 @@ disable it for the workspace.
 | `xmake-analyzer.diagnostics.enable`    | `true`  |                                                            |
 | `xmake-analyzer.claimIncludedFiles`    | `true`  | keep Lua language servers away from included files         |
 | `xmake-analyzer.codeLens.runTask`      | `true`  | `▶ Run` lens on tasks                                      |
+| `xmake-analyzer.colorDecorations`      | `background` | colors of `${red}` tags: `background`, `foreground`, `off` |
 | `xmake-analyzer.format.indentScopes`   | `true`  | indent the contents of `target(...)`, ...                  |
 | `xmake-analyzer.format.maxBlankLines`  | `1`     |                                                            |
 | `xmake-analyzer.lints`                 | `{}`    | lint levels: `{"unused-local": "allow"}`                   |

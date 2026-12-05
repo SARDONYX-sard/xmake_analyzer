@@ -215,6 +215,21 @@
           "default": true,
           "markdownDescription": "With the Lua extension (sumneko), add every `xmake.lua` and the files they include or import to `Lua.workspace.ignoreDir`, in the settings of the workspace folder (`.vscode/settings.json`): it diagnoses them as plain Lua otherwise. Only the entries added by this extension are updated; turned off, they are removed."
         },
+        "xmake-analyzer.colorDecorations": {
+          "type": "string",
+          "default": "background",
+          "enum": [
+            "background",
+            "foreground",
+            "off"
+          ],
+          "enumDescriptions": [
+            "Give the text after `${red}`, up to the next tag or the end of the string, a background of its color.",
+            "Give that text the color itself, as the terminal shows it.",
+            "No colors."
+          ],
+          "markdownDescription": "Show the colors of the tags of `cprint(\"${bright green}done${reset}\")` in the strings."
+        },
         "xmake-analyzer.codeLens.runTask": {
           "type": "boolean",
           "default": true,

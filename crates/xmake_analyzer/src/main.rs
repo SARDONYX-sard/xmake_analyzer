@@ -86,7 +86,7 @@ fn capabilities() -> ServerCapabilities {
         completion_provider: Some(CompletionOptions {
             // `.`/`:` for members, quotes for values, `/` for paths.
             trigger_characters: Some(
-                [".", ":", "\"", "'", "/", "@", "|", "$"].map(str::to_owned).to_vec(),
+                [".", ":", "\"", "'", "/", "@", "|", "$", "{"].map(str::to_owned).to_vec(),
             ),
             ..Default::default()
         }),

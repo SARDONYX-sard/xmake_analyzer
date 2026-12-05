@@ -10,6 +10,7 @@ import {
   type ServerOptions,
 } from "vscode-languageclient/node";
 
+import { registerColorDecorations } from "./colorDecorations";
 import { registerCompileCommands } from "./compileCommands";
 import { registerTasks } from "./tasks";
 
@@ -31,6 +32,7 @@ const CLAIMED_KEY = "claimedPatterns";
 let client: LanguageClient | undefined;
 let output: vscode.LogOutputChannel | undefined;
 let extensionContext: vscode.ExtensionContext | undefined;
+let colorDecorations: { refresh(): void } | undefined;
 
 /** File system paths of the included files, compared case-insensitively on Windows. */
 let included = new Set<string>();
@@ -88,6 +90,7 @@ export async function activate(
   void removeStubsLibrary();
   registerCompileCommands(context, output);
   registerTasks(context);
+  colorDecorations = registerColorDecorations(context, () => client);
   await start(context);
   void warnAboutOfficialExtension(context);
 }
@@ -200,6 +203,7 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
   );
   try {
     await client.start();
+    colorDecorations?.refresh();
   } catch (error) {
     output?.error(
       `Failed to start the xmake language server: ${String(error)}`,

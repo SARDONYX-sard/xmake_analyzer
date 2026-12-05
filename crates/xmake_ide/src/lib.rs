@@ -10,6 +10,7 @@
 //! types ([`xmake_types`]) and the diagnostics ([`xmake_lint`]).
 
 mod assists;
+mod colors;
 mod completion;
 mod hover;
 mod inlay;
@@ -40,6 +41,7 @@ pub use xmake_types::{self, Type, type_of};
 
 pub use crate::{
     assists::{Assist, assists},
+    colors::{ColorSpan, ColorStyle, TermColor, color_spans},
     completion::{CompletionItem, CompletionKind, completions},
     hover::{Hover, hover},
     inlay::{InlayHint, InlayKind, inlay_hints},

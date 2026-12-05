@@ -593,3 +593,46 @@ pub(crate) fn formatting(
         }
     }
 }
+
+/// The text colored by the tags of `cprint("${red}...")`, for the client to
+/// decorate: `xmake-analyzer/colorSpans`.
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ColorSpan {
+    range: lsp_types::Range,
+    /// `red`, `brightRed`, ... (the 16 colors of the terminal), or `#rrggbb`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    foreground: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    background: Option<String>,
+    bold: bool,
+    dim: bool,
+    underline: bool,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ColorSpansParams {
+    text_document: lsp_types::TextDocumentIdentifier,
+}
+
+pub(crate) fn color_spans(server: &Server, params: ColorSpansParams) -> Option<Vec<ColorSpan>> {
+    use xmake_ide::TermColor;
+    const NAMES: [&str; 8] =
+        ["Black", "Red", "Green", "Yellow", "Blue", "Magenta", "Cyan", "White"];
+    let color = |c: TermColor| match c {
+        TermColor::Ansi(i) if i < 8 => NAMES[i as usize].to_ascii_lowercase(),
+        TermColor::Ansi(i) => format!("bright{}", NAMES[(i % 8) as usize]),
+        TermColor::Rgb(r, g, b) => format!("#{r:02x}{g:02x}{b:02x}"),
+    };
+    let (_, file) = server.file(&params.text_document.uri)?;
+    let spans = xmake_ide::color_spans(file).into_iter().map(|span| ColorSpan {
+        range: conv::range(file, span.range),
+        foreground: span.style.foreground.map(color),
+        background: span.style.background.map(color),
+        bold: span.style.bold,
+        dim: span.style.dim,
+        underline: span.style.underline,
+    });
+    Some(spans.collect())
+}
